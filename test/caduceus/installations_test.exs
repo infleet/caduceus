@@ -1,0 +1,29 @@
+defmodule Caduceus.InstallationsTest do
+  use Caduceus.DataCase, async: true
+
+  import Caduceus.Fixtures
+
+  alias Caduceus.Installations
+  alias Caduceus.Devices.Device
+
+  describe "install_device/1" do
+    test "instala um dispositivo em um veículo e ativa o dispositivo" do
+      org = organization_fixture()
+      vehicle = vehicle_fixture(%{organization: org})
+      device = device_fixture(%{organization: org})
+      technician = technician_fixture()
+
+      assert {:ok, installation} =
+               Installations.install_device(%{
+                 vehicle_id: vehicle.id,
+                 device_id: device.id,
+                 technician_id: technician.id,
+                 role: :position
+               })
+
+      assert installation.role == :position
+      assert installation.vehicle_id == vehicle.id
+      assert Repo.get!(Device, device.id).status == :active
+    end
+  end
+end
